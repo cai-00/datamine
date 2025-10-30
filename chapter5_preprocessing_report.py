@@ -1,20 +1,21 @@
 import pandas as pd
 import os
+from config import TMP_DIR, SPLIT_DIR, PREPROCESSED_CSV
 
 # 第五章景区数据预处理结果报告
 print("=" * 60)
 print("第五章：游客目的地印象分析 - 数据预处理结果报告")
 print("=" * 60)
 
-# 检查输出文件
-output_dir = "C:/datamine/tmp"
-split_dir = "C:/datamine/tmp/已拆分数据文件夹"
+# 检查输出文件（来自配置）
+output_dir = TMP_DIR
+split_dir = SPLIT_DIR
 
 print("\n1. 文件输出检查")
 print("-" * 40)
 
 # 检查主输出文件
-main_file = f"{output_dir}/预处理后的景区评论.csv"
+main_file = PREPROCESSED_CSV
 if os.path.exists(main_file):
     file_size = os.path.getsize(main_file) / (1024*1024)  # MB
     print(f"[成功] 主输出文件: {main_file}")
@@ -137,7 +138,8 @@ print("-" * 40)
 print("主要输出文件:")
 print(f"  [文件] 预处理后的景区评论.csv")
 print(f"     - 包含所有有效评论数据")
-print(f"     - 文件大小: {os.path.getsize(main_file) / (1024*1024):.2f} MB")
+if os.path.exists(main_file):
+    print(f"     - 文件大小: {os.path.getsize(main_file) / (1024*1024):.2f} MB")
 
 print(f"\n拆分文件目录: 已拆分数据文件夹/")
 print(f"  [目录] 包含50个景区的独立Excel文件")

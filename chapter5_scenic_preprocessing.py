@@ -5,15 +5,16 @@ import os
 from sklearn.feature_extraction.text import CountVectorizer, TfidfTransformer
 from collections import Counter
 import re
+from config import DATA_DIR, TMP_DIR, SPLIT_DIR
 
 # 5.1 景区数据预处理部分
 print("=" * 50)
 print("第五章：游客目的地印象分析 - 景区数据预处理")
 print("=" * 50)
 
-# 创建输出目录
-output_dir = "C:/datamine/tmp"
-split_dir = "C:/datamine/tmp/已拆分数据文件夹"
+# 创建输出目录（来自配置）
+output_dir = TMP_DIR
+split_dir = SPLIT_DIR
 os.makedirs(output_dir, exist_ok=True)
 os.makedirs(split_dir, exist_ok=True)
 
@@ -23,7 +24,7 @@ print("-" * 30)
 
 # 读取景区评论数据
 try:
-    scenic_data = pd.read_excel('C:/datamine/data/景区评论.xlsx')
+    scenic_data = pd.read_excel(os.path.join(DATA_DIR, '景区评论.xlsx'))
     print(f"原始数据维度: {scenic_data.shape}")
     print(f"原始数据列名: {list(scenic_data.columns)}")
     
@@ -130,7 +131,7 @@ print("-" * 30)
 
 # 读取停用词
 try:
-    with open('C:/datamine/data/stopword.txt', 'r', encoding='utf-8') as f:
+    with open(os.path.join(DATA_DIR, 'stopword.txt'), 'r', encoding='utf-8') as f:
         stopwords = set(f.read().split())
     print(f"加载停用词数量: {len(stopwords)}")
 except Exception as e:
@@ -230,11 +231,17 @@ def split_data(data, output_path):
         
         # 清理文件名中的特殊字符
         safe_filename = re.sub(r'[<>:"/\\|?*]', '_', str(scenic_name))
-        filename = f"{output_path}/{safe_filename}.xlsx"
+        filename = os.path.join(output_path, f"{safe_filename}.xlsx")
         
-        # 保存为Excel文件
-        scenic_subset.to_excel(filename, index=False, engine='openpyxl')
-        print(f"已保存 {scenic_name}: {len(scenic_subset)} 条评论 -> {filename}")
+        # 保存为Excel文件（处理目标文件被占用的情况）
+        try:
+            scenic_subset.to_excel(filename, index=False, engine='openpyxl')
+            print(f"已保存 {scenic_name}: {len(scenic_subset)} 条评论 -> {filename}")
+        except PermissionError:
+            # 若文件被占用，改存为 *_new.xlsx
+            alt_filename = os.path.join(output_path, f"{safe_filename}_new.xlsx")
+            scenic_subset.to_excel(alt_filename, index=False, engine='openpyxl')
+            print(f"目标文件被占用，已改存 -> {alt_filename}")
 
 # 执行数据拆分
 split_data(scenic_data_clean, split_dir)

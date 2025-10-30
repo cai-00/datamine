@@ -7,6 +7,7 @@ from wordcloud import WordCloud
 import matplotlib.pyplot as plt
 from PIL import Image
 import matplotlib
+from config import WORDCLOUD_DIR, BACKGROUND_IMAGE, FONT_PATH, SPLIT_DIR
 matplotlib.rcParams['font.sans-serif'] = ['SimHei']  # 设置中文字体
 matplotlib.rcParams['axes.unicode_minus'] = False  # 解决负号显示问题
 
@@ -15,14 +16,14 @@ print("=" * 60)
 print("第五章：游客目的地印象分析 - 景区词云图生成")
 print("=" * 60)
 
-# 创建输出目录
-output_dir = "C:/datamine/tmp/词云图"
+# 创建输出目录（来自配置）
+output_dir = WORDCLOUD_DIR
 os.makedirs(output_dir, exist_ok=True)
 
-# 设置文件路径
-background_image_path = "C:/datamine/data/aixin.jpg"
-font_path = "C:/datamine/data/simhei.ttf"
-data_dir = "C:/datamine/tmp/已拆分数据文件夹"
+# 设置文件路径（来自配置）
+background_image_path = BACKGROUND_IMAGE
+font_path = FONT_PATH
+data_dir = SPLIT_DIR
 
 print(f"输出目录: {output_dir}")
 print(f"背景图片: {background_image_path}")
